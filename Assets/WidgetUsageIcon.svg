@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title description">
+  <title>ChatGPT Usage Widget</title>
+  <desc>Independent app icon: bold GPT lettering inside a friendly white usage bubble, with rising mint bars on a deep blue tile.</desc>
+  <rect width="256" height="256" rx="56" fill="#10283B" stroke="#24516A" stroke-width="6"/>
+  <path id="independent-usage-bubble" d="M55 42h146c15 0 27 12 27 27v92c0 15-12 27-27 27h-72l-42 34v-34H55c-15 0-27-12-27-27V69c0-15 12-27 27-27Z" fill="#F7FBFF"/>
+  <text id="gpt-monogram" x="128" y="120" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#10283B">GPT</text>
+  <g id="usage-bars" fill="#18A879">
+    <rect x="76" y="146" width="28" height="22" rx="7"/>
+    <rect x="114" y="139" width="28" height="29" rx="7" fill="#22C795"/>
+    <rect x="152" y="132" width="28" height="36" rx="7" fill="#43DDB5"/>
+  </g>
+  <rect x="70" y="169" width="116" height="7" rx="3.5" fill="#D7E9E8"/>
+</svg>

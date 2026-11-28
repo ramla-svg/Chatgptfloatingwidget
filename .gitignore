@@ -1,0 +1,14 @@
+# .NET / Visual Studio generated output
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Executables and archives belong in GitHub release assets, not Git history
+*.exe
+*.zip
+
+# Local build and packaging output
+/dist/

@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>ChatGPT_Usage_Widget</RootNamespace>
+    <AssemblyTitle>ChatGPT Usage Widget</AssemblyTitle>
+    <Product>ChatGPT Usage Widget Pilot</Product>
+    <Company>Independent pilot</Company>
+    <Description>Windows desktop widget for ChatGPT usage</Description>
+    <ApplicationIcon>Assets\ChatGPTUsageWidget.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets/OpenAI-white-monoblossom.png" />
+    <Resource Include="Assets/OpenAI-black-monoblossom.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
+
+</Project>
