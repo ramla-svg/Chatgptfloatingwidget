@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
     private bool _isExpanded;
     private bool _isBusy;
     private bool _isRefreshing;
+    private bool _isEmailVisible;
     private string _theme = "Dark";
 
     private Point _launcherDragStart;
@@ -184,12 +186,36 @@ public partial class MainWindow : Window
 
     private void SetAccount(ChatGptAccount? account)
     {
+        _isEmailVisible = false;
         AccountPlanText.Text = "ChatGPT · Codex";
-        AccountEmailText.Text = account?.Email ?? (account is null ? "Sign in to connect" : "Email unavailable");
         AccountPlanBadgeText.Text = account?.PlanLabel ?? string.Empty;
         AccountPlanBadge.Visibility = account is null ? Visibility.Collapsed : Visibility.Visible;
         AccountActionButton.Content = account is null ? "Sign in" : "Sign out";
+        UpdateAccountEmailDisplay(account);
         AccountActionButton.IsEnabled = _codexClient is not null && !_isBusy && !_isRefreshing;
+    }
+
+    private void UpdateAccountEmailDisplay(ChatGptAccount? account)
+    {
+        AccountEmailText.Text = account is null
+            ? "Sign in to connect"
+            : AccountEmailDisplay.Format(account.Email, _isEmailVisible);
+        var hasEmail = !string.IsNullOrWhiteSpace(account?.Email);
+        AccountEmailVisibilityButton.Visibility = hasEmail ? Visibility.Visible : Visibility.Collapsed;
+        AccountEmailEyeSlash.Visibility = _isEmailVisible ? Visibility.Collapsed : Visibility.Visible;
+
+        var accessibleName = _isEmailVisible ? "Hide email" : "Show email";
+        AutomationProperties.SetName(AccountEmailVisibilityButton, accessibleName);
+        AccountEmailVisibilityButton.ToolTip = _isEmailVisible ? "Hide account email" : "Show account email";
+    }
+
+    private void AccountEmailVisibilityButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_account?.Email))
+            return;
+
+        _isEmailVisible = !_isEmailVisible;
+        UpdateAccountEmailDisplay(_account);
     }
 
     private void SetUsage(UsageSnapshot snapshot)

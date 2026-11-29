@@ -714,6 +714,74 @@ var checks = new (string Name, Action Run)[]
             !source.Contains("Sign in", StringComparison.Ordinal) ||
             !source.Contains("Sign out", StringComparison.Ordinal))
             throw new Exception("The compact widget needs one account row with email and Sign in/Sign out");
+    }),
+    ("Account email is masked by default and can be revealed explicitly", () =>
+    {
+        var formatterType = typeof(WidgetSettings).Assembly.GetType("ChatGPT_Usage_Widget.AccountEmailDisplay")
+            ?? throw new Exception("The account email display formatter is missing");
+        var format = formatterType.GetMethod("Format", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            ?? throw new Exception("The account email display formatter must expose Format");
+        var masked = format.Invoke(null, new object?[] { "friend@gmail.com", false }) as string;
+        var visible = format.Invoke(null, new object?[] { "friend@gmail.com", true }) as string;
+        if (masked != "••••••••" || visible != "friend@gmail.com")
+            throw new Exception($"Unexpected hidden/revealed email output: {masked} / {visible}");
+    }),
+    ("Account email visibility toggle is accessible and resets on sign-out", () =>
+    {
+        DirectoryInfo? projectRoot = new(AppContext.BaseDirectory);
+        while (projectRoot is not null &&
+               !File.Exists(Path.Combine(projectRoot.FullName, "ChatGPT Usage Widget.csproj")))
+            projectRoot = projectRoot.Parent;
+        if (projectRoot is null)
+            throw new Exception("Could not locate the widget project root");
+        var xaml = File.ReadAllText(Path.Combine(projectRoot.FullName, "MainWindow.xaml"));
+        var source = File.ReadAllText(Path.Combine(projectRoot.FullName, "MainWindow.xaml.cs"));
+        if (!xaml.Contains("x:Name=\"AccountEmailVisibilityButton\"", StringComparison.Ordinal) ||
+            !xaml.Contains("Click=\"AccountEmailVisibilityButton_Click\"", StringComparison.Ordinal) ||
+            !xaml.Contains("x:Name=\"AccountEmailEyeSlash\"", StringComparison.Ordinal) ||
+            !source.Contains("private void AccountEmailVisibilityButton_Click", StringComparison.Ordinal) ||
+            !source.Contains("_isEmailVisible = !_isEmailVisible;", StringComparison.Ordinal) ||
+            !source.Contains("_isEmailVisible = false;", StringComparison.Ordinal) ||
+            !source.Contains("AutomationProperties.SetName(AccountEmailVisibilityButton,", StringComparison.Ordinal) ||
+            !source.Contains("AccountEmailVisibilityButton.Visibility", StringComparison.Ordinal))
+            throw new Exception("The account email eye toggle must be accessible, account-scoped, and hidden when unavailable");
+    }),
+    ("Email visibility icon follows password-field conventions after the plan badge", () =>
+    {
+        DirectoryInfo? projectRoot = new(AppContext.BaseDirectory);
+        while (projectRoot is not null &&
+               !File.Exists(Path.Combine(projectRoot.FullName, "ChatGPT Usage Widget.csproj")))
+            projectRoot = projectRoot.Parent;
+        if (projectRoot is null)
+            throw new Exception("Could not locate the widget project root");
+        var xaml = File.ReadAllText(Path.Combine(projectRoot.FullName, "MainWindow.xaml"));
+        var source = File.ReadAllText(Path.Combine(projectRoot.FullName, "MainWindow.xaml.cs"));
+        var badgeIndex = xaml.IndexOf("x:Name=\"AccountPlanBadge\"", StringComparison.Ordinal);
+        var toggleIndex = xaml.IndexOf("x:Name=\"AccountEmailVisibilityButton\"", StringComparison.Ordinal);
+        var planRowEnd = badgeIndex < 0 ? -1 : xaml.IndexOf("</StackPanel>", badgeIndex, StringComparison.Ordinal);
+        var emailIndex = xaml.IndexOf("x:Name=\"AccountEmailText\"", StringComparison.Ordinal);
+        if (badgeIndex < 0 || toggleIndex <= badgeIndex || planRowEnd <= toggleIndex || emailIndex <= planRowEnd ||
+            !xaml.Contains("<Viewbox Width=\"16.1\" Height=\"16.1\"", StringComparison.Ordinal) ||
+            !source.Contains("AccountEmailEyeSlash.Visibility = _isEmailVisible ? Visibility.Collapsed : Visibility.Visible;", StringComparison.Ordinal))
+            throw new Exception("The larger eye-off/eye icon must follow the plan badge and indicate masked versus visible text");
+    }),
+    ("Paid-tier badge label is optically centered inside its pill", () =>
+    {
+        DirectoryInfo? projectRoot = new(AppContext.BaseDirectory);
+        while (projectRoot is not null &&
+               !File.Exists(Path.Combine(projectRoot.FullName, "ChatGPT Usage Widget.csproj")))
+            projectRoot = projectRoot.Parent;
+        if (projectRoot is null)
+            throw new Exception("Could not locate the widget project root");
+        var xaml = File.ReadAllText(Path.Combine(projectRoot.FullName, "MainWindow.xaml"));
+        var start = xaml.IndexOf("x:Name=\"AccountPlanBadgeText\"", StringComparison.Ordinal);
+        var end = start < 0 ? -1 : xaml.IndexOf("</TextBlock>", start, StringComparison.Ordinal);
+        var badgeText = start < 0 || end < 0 ? string.Empty : xaml[start..end];
+        if (!badgeText.Contains("VerticalAlignment=\"Center\"", StringComparison.Ordinal) ||
+            !badgeText.Contains("HorizontalAlignment=\"Center\"", StringComparison.Ordinal) ||
+            !badgeText.Contains("TextAlignment=\"Center\"", StringComparison.Ordinal) ||
+            !badgeText.Contains("<TranslateTransform Y=\"1\" />", StringComparison.Ordinal))
+            throw new Exception("The paid-tier label needs centered alignment with a small optical downward correction");
     })
 };
 
